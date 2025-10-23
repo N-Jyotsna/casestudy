@@ -1,46 +1,45 @@
 pipeline {
     agent any
 
-    environment {
-        DOCKER_IMAGE = "ppravalika/recipe-app:latest"
-     
-    }
-
     stages {
-        stage('Checkout') {
-            steps {
-                git branch: 'main', url: 'https://github.com/PPravalika17/recipe-app.git'
-            }
-        }
-
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t $DOCKER_IMAGE .'
+                echo "Building Docker Image..."
+                bat "docker build -t kubedemoapp:v1 ."
             }
         }
 
-        stage('Push Docker Image') {
+        stage('Docker Login') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'docker-hub-credentials', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                    sh 'echo $PASSWORD | docker login -u $USERNAME --password-stdin'
-                    sh 'docker push $DOCKER_IMAGE'
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-cred', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
+                    bat "docker login -u %USER% -p %PASS%"
                 }
+            }
+        }
+
+        stage('Push Docker Image to Docker Hub') {
+            steps {
+                echo "Pushing Docker Image to Docker Hub..."
+                bat "docker tag kubedemoapp:v1 jyotsna6/sample:kubeimage1"
+                bat "docker push jyotsna6/sample:kubeimage1"
             }
         }
 
         stage('Deploy to Kubernetes') {
             steps {
-                sh "kubectl set image deployment/kubedemoapp-deployment kubedemoapp=$DOCKER_IMAGE --record"
+                echo "Deploying to Kubernetes..."
+                bat 'kubectl apply -f deployment.yaml --validate=false'
+                bat 'kubectl apply -f service.yaml'
             }
         }
     }
 
     post {
         success {
-            echo "Deployment successful! 🎉"
+            echo '✅ Deployment Successful!'
         }
         failure {
-            echo "Deployment failed ❌"
+            echo '❌ Deployment Failed!'
         }
     }
 }

@@ -1,21 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: recipe-app-deployment
-  labels:
-    app: recipe-app
+  name: kubedemoapp-deployment
 spec:
-  replicas: 2
+  replicas: 4
   selector:
     matchLabels:
-      app: recipe-app
+      app: kubedemoapp
   template:
     metadata:
       labels:
-        app: recipe-app
+        app: kubedemoapp
     spec:
       containers:
-      - name: recipe-app
-        image: ppravalika/recipe-app:latest
-        ports:
-        - containerPort: 5000
+        - name: kubedemoapp
+          image: jyotsna6/sample:kubeimage1
+          ports:
+            - containerPort: 5000
